@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Be My Valentine 💖</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+  background: linear-gradient(270deg,#482683,#482683,#482683);
+  background-size:600% 600%;
+  animation:bgmove 12s ease infinite;
+}
+
+@keyframes bgmove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.card{
+  position:relative;
+  z-index:10;
+  background:rgba(115, 38, 197, 0.95);
+  padding:30px;
+  border-radius:12px;
+  text-align:center;
+  top:35vh;
+  margin:auto;
+  width:300px;
+  height:220px;
+}
+
+button{
+  padding:10px 18px;
+  margin:10px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.yes{background:#9c1bec;color:white;}
+.no{background:#9526e9;color:white;position:relative;}
+
+.rain{
+  position:absolute;
+  width:70px;
+  top:-120px;
+  animation:fall linear infinite;
+}
+
+@keyframes fall{to{transform:translateY(120vh)}}
+
+.sparkle{
+  position:absolute;
+  width:6px;
+  height:6px;
+  background:white;
+  border-radius:50%;
+  animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{from{opacity:.2}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- MUSIC -->
+<audio autoplay loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- CLICK SOUND -->
+<audio id="clickSound">
+  <source src="click.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card">
+  <h2 id="msg"></h2>
+  <button class="yes">YES 💖</button>
+  <button class="no">NO 🙈</button>
+</div>
+
+<script>
+// 🍫 Rain images
+const images=["choco1.png","choco2.png","choco3.png","choco4.png"];
+const name=localStorage.getItem("playerName") || "You";
+const card=document.querySelector(".card");
+const yesBtn=document.querySelector(".yes");
+const noBtn=document.querySelector(".no");
+const clickSound=document.getElementById("clickSound");
+
+// Show name in message
+document.getElementById("msg").innerText="Hey "+name+" 💖 Will you be my Valentine?";
+
+// 🌧 Chocolate Rain
+for(let i=0;i<25;i++){
+  let img=document.createElement("img");
+  img.src=images[Math.floor(Math.random()*images.length)];
+  img.className="rain";
+  img.style.left=Math.random()*100+"vw";
+  img.style.animationDuration=(5+Math.random()*5)+"s";
+  document.body.appendChild(img);
+}
+
+// ✨ Sparkles
+for(let i=0;i<60;i++){
+  let s=document.createElement("div");
+  s.className="sparkle";
+  s.style.top=Math.random()*100+"vh";
+  s.style.left=Math.random()*100+"vw";
+  document.body.appendChild(s);
+}
+
+// YES button
+yesBtn.addEventListener("click", ()=>{
+  clickSound.currentTime=0;
+  clickSound.play();
+  window.location.href="yes.html";
+});
+
+// NO button moves inside card 3 times
+let noClicks=0;
+noBtn.addEventListener("mouseover", moveNo);
+noBtn.addEventListener("click", moveNo);
+
+function moveNo(e){
+  if(noClicks<3){
+    noClicks++;
+    // Card dimensions
+    const cardRect = card.getBoundingClientRect();
+    const btnWidth = noBtn.offsetWidth;
+    const btnHeight = noBtn.offsetHeight;
+
+    // Random position inside card
+    const x = Math.random() * (cardRect.width - btnWidth);
+    const y = Math.random() * (cardRect.height - btnHeight);
+
+    noBtn.style.position="absolute";
+    noBtn.style.left= x + "px";
+    noBtn.style.top= y + "px";
+  } else {
+    // 4th time opens sad page
+    clickSound.currentTime=0;
+    clickSound.play();
+    window.location.href="no.html";
+  }
+}
+</script>
+
+</body>
+</html>

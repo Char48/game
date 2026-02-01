@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Chocolate Rain World</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
+  background: linear-gradient(270deg, #482683, #482683, #482683);
+  background-size:600% 600%;
+  animation:bgmove 12s ease infinite;
+}
+
+@keyframes bgmove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* CENTER CARD */
+.card{
+  position:relative;
+  z-index:10;
+  background:rgba(158, 106, 225, 0.9);
+  padding:40px;
+  border-radius:12px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.3);
+  top:35vh;
+  margin:auto;
+  width:320px;
+}
+
+/* BIG INPUT */
+input{
+  padding:18px;
+  width:280px;
+  font-size:20px;
+  border-radius:8px;
+  border:none;
+  margin-top:15px;
+  text-align:center;
+}
+
+/* BIG BUTTON */
+button{
+  margin-top:25px;
+  padding:14px 24px;
+  font-size:20px;
+  cursor:pointer;
+  border:none;
+  border-radius:10px;
+  background:#8b0ae1;
+  color:white;
+  transition: transform 0.2s;
+}
+
+button:hover{
+  transform:scale(1.05);
+}
+
+.rain{
+  position:absolute;
+  width:70px;
+  top:-120px;
+  animation:fall linear infinite;
+  pointer-events:none;
+}
+
+@keyframes fall{
+  to{ transform:translateY(120vh); }
+}
+
+.sparkle{
+  position:absolute;
+  width:6px;
+  height:6px;
+  background:white;
+  border-radius:50%;
+  opacity:0.8;
+  animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+  from{ opacity:0.2; transform:scale(0.5); }
+  to{ opacity:1; transform:scale(1.6); }
+}
+
+.burst{
+  position:absolute;
+  width:40px;
+  pointer-events:none;
+  animation:explode 1s ease-out forwards;
+}
+
+@keyframes explode{
+  to{
+    transform:translate(var(--x), var(--y)) rotate(360deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 🔊 CLICK SOUND -->
+<audio id="clickSound">
+  <source src="click.mp3" type="audio/mpeg">
+</audio>
+
+<!-- NAME CARD -->
+<div class="card">
+<h2>Hey 👋 May I know your name?</h2>
+<input type="text" id="nameInput" placeholder="Enter your name sweetie">
+<br>
+<button onclick="goNext()">Next ➡️</button>
+</div>
+
+<script>
+const images = ["choco1.png","choco2.png","choco3.png","choco4.png"];
+const clickSound = document.getElementById("clickSound");
+const bgMusic = document.getElementById("bgMusic");
+
+/* 🌧 CHOCOLATE RAIN */
+for(let i=0;i<25;i++){
+  let img=document.createElement("img");
+  img.src=images[Math.floor(Math.random()*images.length)];
+  img.className="rain";
+  img.style.left=Math.random()*100+"vw";
+  img.style.animationDuration=(5+Math.random()*5)+"s";
+  img.style.animationDelay=Math.random()*5+"s";
+  document.body.appendChild(img);
+}
+
+/* ✨ SPARKLES */
+for(let i=0;i<80;i++){
+  let s=document.createElement("div");
+  s.className="sparkle";
+  s.style.top=Math.random()*100+"vh";
+  s.style.left=Math.random()*100+"vw";
+  s.style.animationDelay=Math.random()*2+"s";
+  document.body.appendChild(s);
+}
+
+/* 💥 CLICK BURST + SOUND */
+document.addEventListener("click", e=>{
+  // Play click sound
+  clickSound.currentTime = 0;
+  clickSound.play();
+
+  // Start music on first click (fix autoplay issue)
+  if(bgMusic.paused){
+    bgMusic.play();
+  }
+
+  // Chocolate burst
+  for(let i=0;i<8;i++){
+    let b=document.createElement("img");
+    b.src=images[Math.floor(Math.random()*images.length)];
+    b.className="burst";
+    b.style.left=e.clientX+"px";
+    b.style.top=e.clientY+"px";
+    b.style.setProperty('--x',(Math.random()*250-125)+"px");
+    b.style.setProperty('--y',(Math.random()*250-125)+"px");
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),1000);
+  }
+});
+
+/* ➡️ NEXT BUTTON FUNCTION */
+function goNext(){
+  const name = document.getElementById("nameInput").value.trim();
+  if(name===""){
+    alert("Please enter your name 🙂");
+    return;
+  }
+  localStorage.setItem("playerName", name);
+  window.location.href="valentine.html";
+}
+</script>
+
+</body>
+</html>
